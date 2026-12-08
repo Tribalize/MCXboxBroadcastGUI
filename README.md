@@ -6,6 +6,12 @@ MCXboxBroadcastGUI is a Windows GUI wrapper for self-hosting with MCXboxBroadcas
 
 This project is only a GUI wrapper. Full credit for the broadcaster itself goes to [MCXboxBroadcast/Broadcaster](https://github.com/MCXboxBroadcast/Broadcaster).
 
+## Broadcaster compatibility
+
+The v1.2.7 package bundles the official [Broadcaster build 167](https://github.com/MCXboxBroadcast/Broadcaster/releases/tag/167) standalone JAR for Minecraft Bedrock 26.70 (protocol 2259). The build verifies its SHA-256 checksum before packaging and uses Java 21. The GUI writes config version 9 and no longer writes the removed web-query-fallback setting.
+
+To update an existing installation, stop the old launcher and extract the new package into a new folder. Copy your existing config.yml and cache folder from the old app folder into the new app folder if you want to retain your settings and login. Select the new app/MCXboxBroadcastStandalone.jar if the launcher still points to an older custom JAR.
+
 ## Features
 
 - Windows launcher for the MCXboxBroadcast standalone JAR.

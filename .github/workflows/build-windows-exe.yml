@@ -8,7 +8,7 @@ on:
       release_tag:
         description: 'Release tag to publish, for example v1.0.2'
         required: true
-        default: 'v1.2.6'
+        default: 'v1.2.7'
       prerelease:
         description: 'Mark this GitHub Release as a prerelease'
         required: true
@@ -30,67 +30,29 @@ jobs:
           path: gui-repo
 
       
-      - name: Checkout Broadcaster repo
-        uses: actions/checkout@v4
-        with:
-          # The upstream broadcaster includes Bedrock 1.26.60 / protocol 2225 support.
-          repository: MCXboxBroadcast/Broadcaster
-          ref: master
-          path: broadcaster
-
-      
-      - name: Set up JDK 17 toolchain and JDK 21 runtime
+      - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          # Broadcaster's build-logic requires 17; the last JDK stays active.
-          java-version: |
-            17
-            21
+          java-version: '21'
 
-      
-      - name: Build Broadcaster Standalone JAR
-        working-directory: broadcaster
+      - name: Download Broadcaster build 167
         run: |
-          ./gradlew.bat :bootstrap-standalone:build --no-daemon "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          echo "=== Looking for standalone JAR ==="
-          Get-ChildItem -Recurse -Filter "*.jar" | Where-Object { $_.Name -match "standalone" -or $_.Name -match "Standalone" } | ForEach-Object { Write-Output $_.FullName }
-
-      
-      - name: Locate standalone JAR
-        id: find-jar
-        working-directory: broadcaster
-        run: |
-          # The shadow/fat JAR is typically in bootstrap/standalone/build/libs/
-          $jar = Get-ChildItem -Recurse -Filter "*standalone*all*.jar" | Select-Object -First 1
-          if (-not $jar) {
-            $jar = Get-ChildItem -Recurse -Filter "*standalone*.jar" -Path "bootstrap/standalone/build/libs" | 
-                   Where-Object { $_.Name -notmatch "sources|javadoc" } |
-                   Sort-Object Length -Descending |
-                   Select-Object -First 1
+          # Official release for Bedrock 26.70 / protocol 2259.
+          New-Item -ItemType Directory -Force -Path "broadcaster"
+          $jar = "broadcaster/MCXboxBroadcastStandalone.jar"
+          Invoke-WebRequest -Uri "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/167/MCXboxBroadcastStandalone.jar" -OutFile $jar
+          $expected = "a84afe8d8fab85bf5d7ff9ae715f27d6b12f49e5086b99c1716631279088388d"
+          if ((Get-FileHash $jar -Algorithm SHA256).Hash -ne $expected) {
+            throw "Broadcaster build 167 SHA-256 mismatch"
           }
-          if (-not $jar) {
-            $jar = Get-ChildItem -Recurse -Filter "*Standalone*.jar" -Path "bootstrap" | 
-                   Where-Object { $_.Name -notmatch "sources|javadoc" } |
-                   Sort-Object Length -Descending |
-                   Select-Object -First 1
-          }
-          if (-not $jar) {
-            Write-Error "Could not find standalone JAR!"
-            exit 1
-          }
-          Write-Output "Found JAR: $($jar.FullName)"
-          echo "JAR_PATH=$($jar.FullName)" >> $env:GITHUB_OUTPUT
-
-     
       - name: Prepare package directory
         run: |
           New-Item -ItemType Directory -Force -Path "package/app"
           New-Item -ItemType Directory -Force -Path "package/gui-classes"
 
           
-          Copy-Item "${{ steps.find-jar.outputs.JAR_PATH }}" -Destination "package/app/MCXboxBroadcastStandalone.jar"
+          Copy-Item "broadcaster/MCXboxBroadcastStandalone.jar" -Destination "package/app/MCXboxBroadcastStandalone.jar"
 
          
           Copy-Item "gui-repo/MCXboxBroadcastGUI.java" -Destination "package/"
@@ -127,7 +89,7 @@ jobs:
           jpackage `
             --type app-image `
             --name "MCXboxBroadcast" `
-            --app-version "1.0.1" `
+            --app-version "1.2.7" `
             --vendor "MCXboxBroadcast" `
             --description "MCXboxBroadcast - Xbox Live Server Broadcaster with GUI" `
             --input jpackage-input `
