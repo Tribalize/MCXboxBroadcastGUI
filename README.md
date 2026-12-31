@@ -8,7 +8,7 @@ This project is only a GUI wrapper. Full credit for the broadcaster itself goes 
 
 ## Broadcaster compatibility
 
-The v1.2.7 package bundles the official [Broadcaster build 167](https://github.com/MCXboxBroadcast/Broadcaster/releases/tag/167) standalone JAR for Minecraft Bedrock 26.70 (protocol 2259). The build verifies its SHA-256 checksum before packaging and uses Java 21. The GUI writes config version 9 and no longer writes the removed web-query-fallback setting.
+The v1.2.8 package bundles the official [Broadcaster build 168](https://github.com/MCXboxBroadcast/Broadcaster/releases/tag/168) standalone JAR for Minecraft Bedrock 26.70 (protocol 2259). Build 168 rotates Xbox sessions at 25 members instead of 28 to leave more room for players joining. The build verifies its SHA-256 checksum before packaging and uses Java 21. The GUI writes config version 9 and no longer writes the removed web-query-fallback setting.
 
 To update an existing installation, stop the old launcher and extract the new package into a new folder. Copy your existing config.yml and cache folder from the old app folder into the new app folder if you want to retain your settings and login. Select the new app/MCXboxBroadcastStandalone.jar if the launcher still points to an older custom JAR.
 

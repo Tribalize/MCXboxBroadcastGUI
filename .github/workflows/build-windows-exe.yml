@@ -8,7 +8,7 @@ on:
       release_tag:
         description: 'Release tag to publish, for example v1.0.2'
         required: true
-        default: 'v1.2.7'
+        default: 'v1.2.8'
       prerelease:
         description: 'Mark this GitHub Release as a prerelease'
         required: true
@@ -36,15 +36,15 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Download Broadcaster build 167
+      - name: Download Broadcaster build 168
         run: |
           # Official release for Bedrock 26.70 / protocol 2259.
           New-Item -ItemType Directory -Force -Path "broadcaster"
           $jar = "broadcaster/MCXboxBroadcastStandalone.jar"
-          Invoke-WebRequest -Uri "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/167/MCXboxBroadcastStandalone.jar" -OutFile $jar
-          $expected = "a84afe8d8fab85bf5d7ff9ae715f27d6b12f49e5086b99c1716631279088388d"
+          Invoke-WebRequest -Uri "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/168/MCXboxBroadcastStandalone.jar" -OutFile $jar
+          $expected = "ff3dec8d691fd6ff71880ce22cd0c9962d482871475d5c16eb9f13aa48d2aa2d"
           if ((Get-FileHash $jar -Algorithm SHA256).Hash -ne $expected) {
-            throw "Broadcaster build 167 SHA-256 mismatch"
+            throw "Broadcaster build 168 SHA-256 mismatch"
           }
       - name: Prepare package directory
         run: |
@@ -89,7 +89,7 @@ jobs:
           jpackage `
             --type app-image `
             --name "MCXboxBroadcast" `
-            --app-version "1.2.7" `
+            --app-version "1.2.8" `
             --vendor "MCXboxBroadcast" `
             --description "MCXboxBroadcast - Xbox Live Server Broadcaster with GUI" `
             --input jpackage-input `
